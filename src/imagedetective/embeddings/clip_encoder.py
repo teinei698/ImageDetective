@@ -13,6 +13,10 @@ class CLIPEncoder:
         self.tokenizer = open_clip.get_tokenizer(model_name)
         self.model.eval().to(self.device)
 
+    @property
+    def embed_dim(self) -> int:
+        return self.model.visual.output_dim
+
     @torch.inference_mode()
     def encode_images(self, images: list[Image.Image]) -> torch.Tensor:
         batch = torch.stack([self.preprocess(img) for img in images]).to(self.device)
@@ -24,3 +28,7 @@ class CLIPEncoder:
         tokens = self.tokenizer(texts).to(self.device)
         feats = self.model.encode_text(tokens)
         return F.normalize(feats, dim=-1).cpu()
+
+    def similarity(self, image_embs: torch.Tensor, text_embs: torch.Tensor) -> torch.Tensor:
+        """Cosine similarity matrix: (N_images, N_texts)."""
+        return image_embs @ text_embs.T
