@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImageDetective — Development Workflow</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2e3347;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --tag-bg: #252840;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.7;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent2);
+      color: #0f1117;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6c63ff, #00d4aa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle { font-size: 1.05rem; color: var(--muted); }
+
+    /* Phase layout */
+    .phases { margin-top: 1rem; }
+    .phase {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 0 1.5rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+    .phase-number {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .phase-connector {
+      grid-column: 1;
+      width: 2px;
+      background: var(--border);
+      margin: 0 auto;
+      height: calc(100% + 2.5rem);
+      position: absolute;
+      left: 23px;
+      top: 48px;
+      z-index: 0;
+    }
+    .phase:last-child .phase-connector { display: none; }
+    .phase-body { grid-column: 2; padding-top: 0.6rem; }
+    .phase-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .phase-week {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Colors per phase */
+    .p1 .phase-number { background: #6c63ff20; border: 2px solid #6c63ff; color: #6c63ff; }
+    .p2 .phase-number { background: #00d4aa20; border: 2px solid #00d4aa; color: #00d4aa; }
+    .p3 .phase-number { background: #f59e0b20; border: 2px solid #f59e0b; color: #f59e0b; }
+    .p4 .phase-number { background: #ec489920; border: 2px solid #ec4899; color: #ec4899; }
+    .p5 .phase-number { background: #22c55e20; border: 2px solid #22c55e; color: #22c55e; }
+    .p6 .phase-number { background: #3b82f620; border: 2px solid #3b82f6; color: #3b82f6; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+    h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent2);
+      margin-bottom: 0.6rem;
+    }
+    ul { padding-left: 1.3rem; }
+    li { margin-bottom: 0.35rem; font-size: 0.93rem; }
+    code {
+      background: var(--tag-bg);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+      font-size: 0.85em;
+      color: var(--accent2);
+    }
+
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.6rem;
+    }
+    .task-card {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.8rem 1rem;
+    }
+    .task-card .owner {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+    }
+    .task-card p { font-size: 0.88rem; margin: 0; }
+
+    /* Architecture diagram */
+    .arch {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin: 0.8rem 0;
+    }
+    .arch-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0.4rem;
+    }
+    .arch-box {
+      flex: 1;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .arch-box.highlight { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .arch-box.highlight2 { border-color: var(--accent2); color: var(--accent2); font-weight: 600; }
+    .arch-box.highlight3 { border-color: var(--accent3); color: var(--accent3); font-weight: 600; }
+    .arch-arrow {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    /* Section headers */
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 2.5rem 0 1.2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Deliverables table */
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th {
+      background: var(--tag-bg);
+      padding: 0.55rem 0.9rem;
+      text-align: left;
+      color: var(--accent2);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .dot-green { color: var(--green); }
+    .dot-yellow { color: var(--accent3); }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Development Workflow</div>
+    <h1>ImageDetective</h1>
+    <p class="subtitle">Phase-by-phase build plan &mdash; 6 weeks</p>
+  </header>
+
+  <!-- Architecture Overview -->
+  <div class="section-label">System Architecture</div>
+  <div class="card">
+    <div class="arch">
+      <div class="arch-row">
+        <div class="arch-box highlight">Text Query</div>
+        <div class="arch-box highlight">Image Query</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row">
+        <div class="arch-box highlight2">Global CLIP Encoder<br/><small style="color:var(--muted)">open-clip-torch</small></div>
+        <div class="arch-box highlight2">Patch Encoder (ViT)<br/><small style="color:var(--muted)">timm — per-patch tokens</small></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row">
+        <div class="arch-box highlight3">FAISS Global Index</div>
+        <div class="arch-box highlight3">FAISS Patch Index</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row">
+        <div class="arch-box highlight">Score Fusion &amp; Re-rank</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row">
+        <div class="arch-box highlight2">Top-K Results + Patch Heatmap</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row">
+        <div class="arch-box">Streamlit UI</div>
+        <div class="arch-box">FastAPI Backend</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phases -->
+  <div class="section-label">Development Phases</div>
+  <div class="phases">
+
+    <!-- Phase 1 -->
+    <div class="phase p1">
+      <div class="phase-connector"></div>
+      <div class="phase-number">1</div>
+      <div class="phase-body">
+        <div class="phase-title">Environment Setup &amp; Data Pipeline</div>
+        <div class="phase-week">Week 1</div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Initialize repo, install dependencies via <code>uv sync</code></li>
+            <li>Load CIFAR-10 / CIFAR-100 with HuggingFace <code>datasets</code></li>
+            <li>Write a preprocessing pipeline: resize → normalize → save as tensor cache</li>
+            <li>Sanity-check CLIP inference on a batch of images</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Key Files</h3>
+          <ul>
+            <li><code>src/imagedetective/embeddings/clip_encoder.py</code> — CLIP model wrapper</li>
+            <li><code>scripts/preprocess.py</code> — dataset download + preprocessing</li>
+            <li><code>notebooks/01_clip_sanity_check.ipynb</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Owner Split</h3>
+          <div class="task-grid">
+            <div class="task-card">
+              <div class="owner">Embeddings</div>
+              <p>CLIP encoder wrapper, batch inference, unit test</p>
+            </div>
+            <div class="task-card">
+              <div class="owner">Backend</div>
+              <p>Preprocessing script, data loader, cache structure</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2 -->
+    <div class="phase p2">
+      <div class="phase-connector"></div>
+      <div class="phase-number">2</div>
+      <div class="phase-body">
+        <div class="phase-title">Global Embedding Pipeline &amp; FAISS Indexing</div>
+        <div class="phase-week">Week 2</div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Encode the full dataset into global CLIP embeddings (image side)</li>
+            <li>Build and persist a <code>faiss.IndexFlatIP</code> (inner-product / cosine) index</li>
+            <li>Implement text query → text embedding → FAISS search → return image paths</li>
+            <li>Baseline evaluation: Recall@1, Recall@5, Recall@10 on CIFAR subset</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Key Files</h3>
+          <ul>
+            <li><code>src/imagedetective/indexing/faiss_index.py</code> — build / save / load index</li>
+            <li><code>src/imagedetective/retrieval/retriever.py</code> — text query interface</li>
+            <li><code>scripts/build_index.py</code> — offline indexing script</li>
+            <li><code>notebooks/02_global_retrieval.ipynb</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Owner Split</h3>
+          <div class="task-grid">
+            <div class="task-card">
+              <div class="owner">Backend</div>
+              <p>FAISS index class, serialization, batch build script</p>
+            </div>
+            <div class="task-card">
+              <div class="owner">Embeddings</div>
+              <p>Text encoder path, cosine normalization, batch encoding</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 3 -->
+    <div class="phase p3">
+      <div class="phase-connector"></div>
+      <div class="phase-number">3</div>
+      <div class="phase-body">
+        <div class="phase-title">Patch-Level Encoder &amp; Dual-Index Retrieval</div>
+        <div class="phase-week">Week 3</div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Extract per-patch ViT tokens from <code>timm</code> (e.g., <code>vit_base_patch16_224</code>)</li>
+            <li>Build a second FAISS index over flattened patch embeddings (image_id + patch_id metadata)</li>
+            <li>Implement score fusion: <code>score = α·global + (1−α)·max_patch</code></li>
+            <li>Image → Image retrieval using both global and patch indices</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Key Files</h3>
+          <ul>
+            <li><code>src/imagedetective/embeddings/patch_encoder.py</code> — ViT patch token extractor</li>
+            <li><code>src/imagedetective/retrieval/retriever.py</code> — updated with fusion logic</li>
+            <li><code>scripts/build_patch_index.py</code> — offline patch indexing</li>
+            <li><code>notebooks/03_patch_retrieval.ipynb</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Owner Split</h3>
+          <div class="task-grid">
+            <div class="task-card">
+              <div class="owner">Embeddings</div>
+              <p>Patch encoder, token extraction, patch metadata store</p>
+            </div>
+            <div class="task-card">
+              <div class="owner">Backend</div>
+              <p>Patch FAISS index, score fusion function, re-ranking</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 4 -->
+    <div class="phase p4">
+      <div class="phase-connector"></div>
+      <div class="phase-number">4</div>
+      <div class="phase-body">
+        <div class="phase-title">Explainability, UI &amp; API</div>
+        <div class="phase-week">Week 4</div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Generate patch-contribution heatmaps: overlay matched patch scores on result images</li>
+            <li>Build Streamlit UI: text box, image upload, result grid with heatmaps</li>
+            <li>Expose FastAPI endpoints: <code>POST /search/text</code>, <code>POST /search/image</code>, <code>GET /index/stats</code></li>
+            <li>Connect UI to API; test end-to-end query flow</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Key Files</h3>
+          <ul>
+            <li><code>src/imagedetective/retrieval/explainer.py</code> — heatmap generator</li>
+            <li><code>src/imagedetective/app/main.py</code> — Streamlit entry point</li>
+            <li><code>src/imagedetective/app/api.py</code> — FastAPI router</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Owner Split</h3>
+          <div class="task-grid">
+            <div class="task-card">
+              <div class="owner">Frontend</div>
+              <p>Streamlit layout, image upload widget, result grid, heatmap overlay</p>
+            </div>
+            <div class="task-card">
+              <div class="owner">Backend</div>
+              <p>FastAPI endpoints, request/response models (Pydantic), CORS</p>
+            </div>
+            <div class="task-card">
+              <div class="owner">Embeddings</div>
+              <p>Explainability — patch score → spatial heatmap mapping</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 5 -->
+    <div class="phase p5">
+      <div class="phase-connector"></div>
+      <div class="phase-number">5</div>
+      <div class="phase-body">
+        <div class="phase-title">Evaluation, Tuning &amp; Testing</div>
+        <div class="phase-week">Week 5</div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Evaluate Recall@K and mAP on CIFAR / MS-COCO subset</li>
+            <li>Tune fusion weight <code>α</code> and number of top-K patches</li>
+            <li>Write unit tests for encoder, index, and retriever modules</li>
+            <li>Profile latency: target &lt;500ms per query on CPU</li>
+            <li>Fix edge cases: empty queries, unsupported image formats, index misses</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Key Files</h3>
+          <ul>
+            <li><code>scripts/evaluate.py</code> — recall@K and mAP computation</li>
+            <li><code>tests/test_encoder.py</code>, <code>tests/test_retriever.py</code></li>
+            <li><code>notebooks/04_evaluation.ipynb</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Owner Split</h3>
+          <div class="task-grid">
+            <div class="task-card">
+              <div class="owner">Evaluation</div>
+              <p>Metrics script, benchmark loop, results table</p>
+            </div>
+            <div class="task-card">
+              <div class="owner">All</div>
+              <p>Unit tests for owned modules, latency profiling</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 6 -->
+    <div class="phase p6">
+      <div class="phase-connector"></div>
+      <div class="phase-number">6</div>
+      <div class="phase-body">
+        <div class="phase-title">Demo Polish &amp; Presentation</div>
+        <div class="phase-week">Week 6</div>
+        <div class="card">
+          <h3>Goals</h3>
+          <ul>
+            <li>Polish Streamlit UI: loading states, error messages, demo dataset baked in</li>
+            <li>Record demo video / screenshot gallery</li>
+            <li>Write final README with quick-start, architecture diagram, results table</li>
+            <li>Prepare poster: problem, architecture, qualitative results, metrics</li>
+            <li>Code review pass: clean up, remove dead code, ensure CI passes</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Deliverables</h3>
+          <table>
+            <tr><th>Item</th><th>Owner</th><th>Status</th></tr>
+            <tr><td>Working demo (Streamlit)</td><td>Frontend</td><td class="dot-yellow">⬤ In progress</td></tr>
+            <tr><td>Evaluation results table</td><td>Evaluation</td><td class="dot-yellow">⬤ In progress</td></tr>
+            <tr><td>Poster / slides</td><td>All</td><td class="dot-yellow">⬤ In progress</td></tr>
+            <tr><td>Final repo + README</td><td>All</td><td class="dot-green">⬤ Ready</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /phases -->
+
+  <!-- Branching Strategy -->
+  <div class="section-label">Git Branching Strategy</div>
+  <div class="card">
+    <ul>
+      <li><code>main</code> — stable, demo-ready at all times</li>
+      <li><code>dev</code> — integration branch; PRs merge here first</li>
+      <li><code>feat/&lt;name&gt;</code> — feature branches (e.g., <code>feat/patch-encoder</code>, <code>feat/streamlit-ui</code>)</li>
+      <li><code>fix/&lt;name&gt;</code> — bug fix branches</li>
+    </ul>
+    <p style="margin-top:0.8rem; font-size:0.9rem; color:var(--muted)">
+      Each teammate works on a <code>feat/</code> branch and opens a PR to <code>dev</code>.
+      <code>dev → main</code> merges happen at end of each phase milestone.
+    </p>
+  </div>
+
+  <!-- Quick Start Commands -->
+  <div class="section-label">Quick Start</div>
+  <div class="card">
+    <ul>
+      <li><code>uv sync --extra dev</code> — install all dependencies including dev tools</li>
+      <li><code>uv run python scripts/preprocess.py</code> — download + preprocess dataset</li>
+      <li><code>uv run python scripts/build_index.py</code> — build global FAISS index</li>
+      <li><code>uv run python scripts/build_patch_index.py</code> — build patch FAISS index</li>
+      <li><code>uv run streamlit run src/imagedetective/app/main.py</code> — launch UI</li>
+      <li><code>uv run pytest tests/</code> — run all tests</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>ImageDetective &mdash; Development Workflow &mdash; 2026</p>
+  </footer>
+
+</div>
+</body>
+</html>

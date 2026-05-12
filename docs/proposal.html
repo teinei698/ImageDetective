@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImageDetective — Project Proposal</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2e3347;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --tag-bg: #252840;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.7;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6c63ff, #00d4aa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .tagline {
+      font-size: 1.15rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent2);
+      margin: 2.5rem 0 1rem;
+      padding-left: 0.75rem;
+      border-left: 3px solid var(--accent2);
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 1.5rem 0 0.5rem;
+    }
+    p { margin-bottom: 0.9rem; color: var(--text); }
+    ul, ol { padding-left: 1.4rem; margin-bottom: 1rem; }
+    li { margin-bottom: 0.4rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .feature-card {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+    .feature-card .icon { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .feature-card strong { display: block; margin-bottom: 0.3rem; font-size: 0.95rem; }
+    .feature-card span { font-size: 0.85rem; color: var(--muted); }
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .pipe-step {
+      background: var(--tag-bg);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .pipe-step.patch { border-color: var(--accent2); color: var(--accent2); }
+    .pipe-arrow { color: var(--muted); font-size: 1.2rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+    th {
+      background: var(--tag-bg);
+      padding: 0.6rem 1rem;
+      text-align: left;
+      color: var(--accent2);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      background: var(--tag-bg);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+      font-size: 0.88em;
+      color: var(--accent2);
+    }
+    .tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.8rem;
+      margin: 0.2rem;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Project Proposal</div>
+    <h1>ImageDetective</h1>
+    <p class="tagline">Got a clue? ImageDetective can find the picture.</p>
+  </header>
+
+  <!-- Overview -->
+  <h2>Overview</h2>
+  <div class="card">
+    <p>
+      <strong>ImageDetective</strong> is a multimodal retrieval system that lets users find images by describing
+      them in natural language, uploading a reference image, or searching by visual details.
+    </p>
+    <p>
+      It goes beyond standard CLIP retrieval by combining <strong>global semantic search</strong> (whole-image
+      embeddings) with <strong>patch-level matching</strong> — breaking images into spatial regions and matching
+      them independently — for results that are both more accurate and more explainable.
+    </p>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon">📝</div>
+      <strong>Text → Image</strong>
+      <span>Describe what you're looking for in plain English</span>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🖼️</div>
+      <strong>Image → Image</strong>
+      <span>Upload a reference, find visually similar images</span>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🔬</div>
+      <strong>Patch Matching</strong>
+      <span>Region-aware search that explains which areas matched</span>
+    </div>
+    <div class="feature-card">
+      <div class="icon">💡</div>
+      <strong>Explainability</strong>
+      <span>Visual heatmaps show what drove each result</span>
+    </div>
+  </div>
+
+  <!-- Methodology -->
+  <h2>Methodology</h2>
+
+  <h3>Core Models</h3>
+  <p>
+    We use <strong>OpenCLIP</strong> (open-source CLIP variants) to produce shared text-image embeddings.
+    For patch-level features we extract per-patch tokens from a ViT backbone via <code>timm</code>,
+    enabling spatial-level similarity without extra training.
+  </p>
+
+  <h3>Dual-Path Retrieval Pipeline</h3>
+  <div class="pipeline">
+    <div class="pipe-step">Input (text / image)</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Global CLIP Embedding</div>
+    <div class="pipe-arrow">+</div>
+    <div class="pipe-step patch">Patch Embeddings</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">FAISS Index</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Score Fusion</div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step">Top-K + Explanation</div>
+  </div>
+
+  <h3>Components</h3>
+  <div class="card">
+    <ul>
+      <li><strong>Embedding Module</strong> — global CLIP encoder + patch-token extractor (ViT)</li>
+      <li><strong>Indexing Module</strong> — dual FAISS indices (global embeddings &amp; per-patch embeddings)</li>
+      <li><strong>Retriever</strong> — ANN search with score fusion across global and patch scores</li>
+      <li><strong>Explainability</strong> — patch-contribution heatmaps overlaid on results</li>
+      <li><strong>Frontend</strong> — Streamlit UI with image upload, text search, and heatmap display</li>
+      <li><strong>Backend API</strong> — FastAPI endpoints for embedding, indexing, and retrieval</li>
+    </ul>
+  </div>
+
+  <!-- Dataset -->
+  <h2>Dataset</h2>
+  <div class="card">
+    <p>Initial prototyping on <strong>CIFAR-10 / CIFAR-100</strong> (accessible via HuggingFace <code>datasets</code>).</p>
+    <p>Scale-up targets:</p>
+    <ul>
+      <li>MS-COCO subset (image-caption pairs for text retrieval evaluation)</li>
+      <li>Flickr30k (cross-modal retrieval benchmark)</li>
+      <li>Optional: domain-specific dataset (e.g., product images)</li>
+    </ul>
+  </div>
+
+  <!-- Tools -->
+  <h2>Tools &amp; Technologies</h2>
+  <div class="card">
+    <table>
+      <tr><th>Package</th><th>Role</th></tr>
+      <tr><td><code>open-clip-torch</code></td><td>Global CLIP text + image embeddings</td></tr>
+      <tr><td><code>timm</code></td><td>ViT patch-token extraction</td></tr>
+      <tr><td><code>faiss-cpu</code></td><td>Approximate nearest-neighbor search</td></tr>
+      <tr><td><code>transformers</code></td><td>HuggingFace model hub</td></tr>
+      <tr><td><code>torch / torchvision</code></td><td>Deep learning runtime</td></tr>
+      <tr><td><code>streamlit</code></td><td>Interactive web UI</td></tr>
+      <tr><td><code>fastapi</code></td><td>REST API backend</td></tr>
+      <tr><td><code>datasets</code></td><td>Dataset loading (HuggingFace)</td></tr>
+      <tr><td><code>scikit-learn</code></td><td>Evaluation metrics (R@K, mAP)</td></tr>
+    </table>
+  </div>
+
+  <!-- Expected Outcomes -->
+  <h2>Expected Outcomes</h2>
+  <div class="card">
+    <ul>
+      <li>Working <strong>image–text retrieval system</strong> with sub-second query latency</li>
+      <li>Patch-level <strong>explainability layer</strong> showing region contributions</li>
+      <li>Interactive <strong>live demo</strong> (Streamlit + FastAPI)</li>
+      <li>Quantitative evaluation: Recall@K, mAP on a standard benchmark</li>
+      <li>Clean, modular code repository ready for extension</li>
+      <li>Poster / presentation</li>
+    </ul>
+  </div>
+
+  <!-- Scope & Feasibility -->
+  <h2>Scope &amp; Feasibility</h2>
+  <div class="card">
+    <ul>
+      <li>Uses <strong>pretrained models only</strong> — no expensive fine-tuning required</li>
+      <li>CPU-runnable — FAISS CPU index + CLIP inference feasible on laptops</li>
+      <li>GPU optional but supported via <code>faiss-gpu</code> extra</li>
+      <li>Patch matching adds minimal overhead — ViT patch tokens are free from the forward pass</li>
+      <li>Scalable — additional modalities or datasets can be added incrementally</li>
+    </ul>
+  </div>
+
+  <!-- Timeline -->
+  <h2>Timeline</h2>
+  <div class="card">
+    <table>
+      <tr><th>Week</th><th>Task</th></tr>
+      <tr><td>1</td><td>Dataset setup, CLIP baseline, project scaffolding</td></tr>
+      <tr><td>2</td><td>Global embedding pipeline + FAISS indexing</td></tr>
+      <tr><td>3</td><td>Patch-level encoder + dual-index retrieval + score fusion</td></tr>
+      <tr><td>4</td><td>Explainability heatmaps + Streamlit UI + FastAPI</td></tr>
+      <tr><td>5</td><td>Evaluation (R@K, mAP), tuning, edge cases</td></tr>
+      <tr><td>6</td><td>Demo polish + poster + presentation prep</td></tr>
+    </table>
+  </div>
+
+  <!-- Team -->
+  <h2>Team Contributions</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Embeddings &amp; models</strong> — CLIP encoder, patch extractor, embedding pipeline</li>
+      <li><strong>Backend &amp; indexing</strong> — FAISS, retrieval logic, score fusion, FastAPI</li>
+      <li><strong>Frontend &amp; demo</strong> — Streamlit UI, heatmap visualization</li>
+      <li><strong>Evaluation &amp; presentation</strong> — metrics, benchmarking, poster</li>
+    </ul>
+  </div>
+
+  <!-- Novelty -->
+  <h2>Novelty &amp; Impact</h2>
+  <div class="card">
+    <p>
+      While CLIP-based retrieval is well-studied, most demo systems use only global embeddings.
+      ImageDetective adds:
+    </p>
+    <ul>
+      <li><strong>Patch-level matching</strong> for fine-grained, spatially-aware retrieval</li>
+      <li><strong>Explainability</strong> as a first-class feature, not an afterthought</li>
+      <li>A <strong>dual-index architecture</strong> that balances speed and precision</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>ImageDetective &mdash; Computer Vision Project &mdash; 2026</p>
+  </footer>
+</div>
+</body>
+</html>
