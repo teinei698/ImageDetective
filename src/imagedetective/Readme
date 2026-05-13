@@ -1,0 +1,3 @@
+The sequnence to construct the project:
+1.Write "build_index.py", because it can change images in the folder to vector and save in the index of FAISS,
+It uses CLIPEncoder and FaissIndex and output .faiss file and generate index of clips
