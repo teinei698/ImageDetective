@@ -1,3 +1,8 @@
 The sequnence to construct the project:
 1.Write "build_index.py", because it can change images in the folder to vector and save in the index of FAISS,
 It uses CLIPEncoder and FaissIndex and output .faiss file and generate index of clips
+
+Step1: I run the index builder with 500 cases because 50000 will be too big(successfully)
+
+2. install SAM2 model since i tried SAM3, it requires permission while SAM2 from fackbook is fully open sourced,
+One downloaded, you can try to run test_sam3.py to see if it is working.
