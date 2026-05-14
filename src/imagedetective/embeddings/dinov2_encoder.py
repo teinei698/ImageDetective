@@ -26,7 +26,11 @@ _TIMM_MODEL_NAMES = {
 
 class Dinov2Encoder:
     def __init__(self, model_size: str = "large", device: str | None = None):
-        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = device or (
+            "cuda" if torch.cuda.is_available()
+            else "mps" if torch.backends.mps.is_available()
+            else "cpu"
+        )
         self.model_size = model_size
 
         model_name = _TIMM_MODEL_NAMES.get(model_size, _TIMM_MODEL_NAMES["large"])

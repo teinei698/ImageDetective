@@ -20,7 +20,7 @@ CONFIG = {
     "output": "data/indices/cifar10_index",
     
     # config the max images to load and the batch size, i choose 500 because 50000 will be huge
-    "max_images": 500,
+    "max_images": 10000,
     "batch_size": 32,
 }
 
@@ -41,6 +41,7 @@ def load_tensors(tensor_file, meta_file, max_images=None):
     shape_info = meta['shape']  # something like [50000, 3, 224, 224]
     dtype_info = meta['dtype']
     labels_data = meta['labels']
+    image_ids_data = meta.get('image_ids', [])
     
     print(f"meta says: {total_images} images, shape {shape_info}, dtype {dtype_info}")
     
@@ -74,8 +75,9 @@ def load_tensors(tensor_file, meta_file, max_images=None):
             
             images_list.append(pil_image)
             
-            label_value = labels_data[i] if i < len(labels_data) else 0
-            metadata_for_index.append(f"idx_{i}_label_{label_value}")
+            # use the same HF-format image IDs as the patch index so they match at query time
+            img_id = image_ids_data[i] if i < len(image_ids_data) else f"idx_{i}"
+            metadata_for_index.append(img_id)
     
     print(f"loaded {len(images_list)} images")
     
