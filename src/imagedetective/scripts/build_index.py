@@ -11,6 +11,16 @@ from tqdm import tqdm
 from imagedetective.embeddings.clip_encoder import CLIPEncoder
 from imagedetective.indexing.faiss_index import FaissIndex
 
+_CLIP_MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
+_CLIP_STD  = np.array([0.26862954, 0.26130258, 0.27577711], dtype=np.float32)
+
+
+def tensor_to_pil(chw: np.ndarray) -> Image.Image:
+    """Denormalize a CLIP-normalized CHW float32 array to a PIL RGB image."""
+    img = chw * _CLIP_STD[:, None, None] + _CLIP_MEAN[:, None, None]
+    img = (img * 255).clip(0, 255).astype(np.uint8).transpose(1, 2, 0)
+    return Image.fromarray(img)
+
 
 # Here to config the output path and the input file path
 CONFIG = {
@@ -67,11 +77,7 @@ def load_tensors(tensor_file, meta_file, max_images=None):
             img_array = np.frombuffer(raw_bytes, dtype=np.float32)
             img_array = img_array.reshape(shape_info[1], shape_info[2], shape_info[3])
             
-            img_array = np.clip(img_array, 0, 255).astype(np.uint8)
-            
-            # PIL Image needs [H, W, C] but we have [C, H, W]
-            img_array = np.transpose(img_array, (1, 2, 0))
-            pil_image = Image.fromarray(img_array)
+            pil_image = tensor_to_pil(img_array)
             
             images_list.append(pil_image)
             

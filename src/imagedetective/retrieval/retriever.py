@@ -45,7 +45,8 @@ class Retriever:
 
     def _search(self, global_query: np.ndarray, k: int) -> list[SearchResult]:
         g_scores, g_meta = self.global_index.search(global_query, k * 2)
-        p_scores, p_meta = self.patch_index.search(global_query, k * 4)
+        n_patches = min(k * 100, self.patch_index.index.ntotal)
+        p_scores, p_meta = self.patch_index.search(global_query, n_patches)
 
         # build patch score lookup: image_id -> max patch score
         patch_lookup: dict[str, tuple[float, list[int]]] = {}
